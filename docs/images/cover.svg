@@ -1,0 +1,139 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 1280 324" width="1280" height="324" role="img" aria-labelledby="title">
+  <title id="title">MonaxGames · Phaser 4 game template · TypeScript + Vite</title>
+  <defs>
+    <linearGradient id="space" x2="1" y2=".38">
+      <stop stop-color="#1b103e"/>
+      <stop offset=".53" stop-color="#45207e"/>
+      <stop offset="1" stop-color="#451664"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#ff916a" stop-opacity=".85"/>
+      <stop offset=".54" stop-color="#cb3996" stop-opacity=".6"/>
+      <stop offset="1" stop-color="#cb3996" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="number" x2=".2" y2="1">
+      <stop stop-color="#ffdf9a"/>
+      <stop offset=".63" stop-color="#ff916a"/>
+      <stop offset="1" stop-color="#ff467e"/>
+    </linearGradient>
+    <linearGradient id="shell" x2=".25" y2="1">
+      <stop stop-color="white"/>
+      <stop offset=".46" stop-color="#f6f7ff"/>
+      <stop offset="1" stop-color="#afbbff"/>
+    </linearGradient>
+    <linearGradient id="screen" x2=".15" y2="1">
+      <stop stop-color="#120c45"/>
+      <stop offset=".67" stop-color="#47359e"/>
+      <stop offset="1" stop-color="#9753bf"/>
+    </linearGradient>
+    <radialGradient id="shade" cx=".28" cy=".2" r=".82">
+      <stop stop-color="white" stop-opacity=".36"/>
+      <stop offset=".54" stop-color="#fff" stop-opacity="0"/>
+      <stop offset=".91" stop-color="#20104e" stop-opacity=".28"/>
+      <stop offset="1" stop-color="#20104e" stop-opacity=".15"/>
+    </radialGradient>
+    <g id="orb">
+      <circle r="50"/><circle r="50" fill="url(#shade)"/>
+      <ellipse cx="-15" cy="-23" rx="18" ry="10" transform="rotate(-32 -15 -23)" fill="white" opacity=".8"/>
+      <circle cx="11" cy="-31" r="3" fill="white" opacity=".8"/>
+      <path d="M-25 27Q0 50 25 27" fill="none" stroke="white" stroke-width="4" stroke-linecap="round" opacity=".32"/>
+    </g>
+    <path id="spark" d="M0-16Q2-2 15 0Q2 2 0 16Q-2 2-15 0Q-2-2 0-16"/>
+    <path id="star" d="M0-25 8-8 26-7 12 6 16 24 0 15-16 24-12 6-26-7-8-8Z"/>
+    <rect id="case" x="-193" y="-89" width="386" height="178" rx="46"/>
+    <path id="pad" d="M-9-28H9V-9H28V9H9V28H-9V9H-28V-9H-9Z" stroke-linejoin="round" stroke-width="6"/>
+    <clipPath id="frame"><rect width="1280" height="324" rx="26"/></clipPath>
+    <clipPath id="glass"><rect x="-91" y="-59" width="182" height="118" rx="13"/></clipPath>
+  </defs>
+
+  <g clip-path="url(#frame)">
+    <rect width="1280" height="324" fill="url(#space)"/>
+    <ellipse cx="966" cy="155" rx="432" ry="338" fill="url(#glow)"/>
+    <g fill="none" stroke="#ffdf9a" stroke-width="2" opacity=".25" transform="rotate(-19 955 155)">
+      <ellipse cx="955" cy="155" rx="353" ry="103"/>
+      <ellipse cx="955" cy="155" rx="413" ry="145" stroke-dasharray="4 12"/>
+      <ellipse cx="955" cy="155" rx="487" ry="196" opacity=".52"/>
+    </g>
+    <g fill="#ffdf9a" opacity=".7">
+      <circle cx="638" cy="38" r="3"/><circle cx="779" cy="302" r="3.5"/>
+      <circle cx="1047" cy="278" r="3"/><circle cx="1242" cy="89" r="4"/>
+      <circle cx="1167" cy="264" r="3"/><circle cx="779" cy="60" r="4"/>
+      <circle cx="694" cy="184" r="2"/><circle cx="866" cy="37" r="3"/>
+      <circle cx="576" cy="262" r="3"/><circle cx="681" cy="278" r="3"/>
+    </g>
+    <g fill="white">
+      <use xlink:href="#spark" transform="translate(646 124) scale(.67)"/>
+      <use xlink:href="#spark" transform="translate(1110 239) scale(.94)"/>
+      <use xlink:href="#spark" transform="translate(1252 195) scale(.54)"/>
+      <use xlink:href="#spark" transform="translate(827 81) scale(.54)"/>
+    </g>
+    <g fill="#ffd356">
+      <use xlink:href="#spark" transform="translate(737 154)"/>
+      <use xlink:href="#spark" transform="translate(1183 46) scale(.85)"/>
+      <use xlink:href="#spark" transform="translate(615 231) scale(.5)"/>
+    </g>
+    <use xlink:href="#orb" fill="#4dd6ff" transform="translate(722 62) scale(.65)"/>
+    <use xlink:href="#orb" fill="#ffce39" transform="translate(1200 136) scale(.58)"/>
+    <use xlink:href="#orb" fill="#ff916a" transform="translate(888 297) scale(.28)"/>
+    <g transform="translate(959 147) rotate(-12)">
+      <use xlink:href="#case" fill="#130935" opacity=".4" y="29"/>
+      <use xlink:href="#case" fill="#453e87" y="20"/>
+      <use xlink:href="#case" fill="#7e81cc" y="16"/>
+      <use xlink:href="#case" fill="#aaaef5" y="8"/>
+      <use xlink:href="#case" fill="url(#shell)" stroke="#fff" stroke-width="3"/>
+      <rect x="-104" y="-72" width="208" height="144" rx="23" fill="#101437" stroke="#b7beee" stroke-width="4"/>
+      <g clip-path="url(#glass)">
+        <rect x="-91" y="-59" width="182" height="118" fill="url(#screen)"/>
+        <path d="M-93 18L-62 7-41 19-28 15 6 33 37 11 55 18 98-3V60H-93Z" fill="#8762ed"/>
+        <path d="M-93 34L-68 24-38 42-7 34 12 42 57 21 93 28V62H-93Z" fill="#402885"/>
+        <path d="M-93 59V44L-46 51-18 46 3 49 53 34 93 43V62Z" fill="#24185d"/>
+        <g fill="#fff">
+          <circle cx="-64" cy="-32" r="2.1"/><circle cx="43" cy="-36" r="2.3"/>
+          <circle cx="-42" cy="-7" r="1.7"/><circle cx="69" cy="-14" r="1.8"/>
+          <use xlink:href="#spark" transform="translate(-51 -23) scale(.42)"/>
+          <use xlink:href="#spark" transform="translate(52 -4) scale(.48)"/>
+        </g>
+        <g transform="translate(0 -8) rotate(9) scale(1.19)" stroke-linejoin="round" stroke-width="6">
+          <use xlink:href="#star" fill="#e17131" stroke="#e17131" y="4"/>
+          <use xlink:href="#star" fill="#ffda40" stroke="#ffda40"/>
+          <path d="M-16-5L-6-6 0-18" fill="none" stroke="#fff7a2" stroke-width="3.5" stroke-linecap="round"/>
+          <g fill="#512046"><ellipse cx="-5.5" rx="2.4" ry="4"/><ellipse cx="5.5" rx="2.4" ry="4"/></g>
+        </g>
+        <path d="M-100-60H-21L-100 35M-9-60H0L-94 57V46Z" fill="#fff" opacity=".08"/>
+      </g>
+      <g transform="translate(-147 -3)">
+        <circle r="37" fill="#d2d7f6"/><use xlink:href="#pad" fill="#191738" stroke="#191738" y="5"/>
+        <use xlink:href="#pad" fill="#36315f" stroke="#36315f"/><circle r="7" fill="#25204d"/>
+      </g>
+      <g transform="translate(147 -5)">
+        <circle cx="18" cy="-9" r="16" fill="#a02166"/><circle cx="18" cy="-14" r="16" fill="#ff4980"/>
+        <circle cx="-18" cy="17" r="16" fill="#b85d29"/><circle cx="-18" cy="12" r="16" fill="#ffbe26"/>
+        <path d="M10-19Q13-25 20-24M-26 7Q-23 1-16 2" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".56" fill="none"/>
+      </g>
+      <g stroke="#6970b6" stroke-width="4.5" stroke-linecap="round">
+        <path d="M-164 50h12m10 0h12M128 56l5-8m6 8 5-8m6 8 5-8m6 8 5-8"/>
+      </g>
+      <circle cx="133" cy="-56" r="4.5" fill="#00b693"/>
+      <rect x="144" y="-59" width="18" height="6" rx="3" fill="#ccd0ee"/>
+    </g>
+    <use xlink:href="#orb" fill="#ff6788" transform="translate(740 252) scale(.86)"/>
+    <use xlink:href="#orb" fill="#80ffae" transform="translate(1213 282) scale(.41)"/>
+
+    <g font-family="Arial, Helvetica, sans-serif">
+      <g transform="translate(72 45)" fill="#ff916a">
+        <path d="M0 25V0H8L17 10 26 0H34V25H25V13L17 22 9 13V25Z"/>
+        <text x="50" y="21" font-size="21" font-weight="700" letter-spacing="3.6">MONAXGAMES</text>
+      </g>
+      <g transform="translate(65 201) skewX(-8)" font-size="139" letter-spacing="-6" font-weight="900">
+        <text y="8" fill="#0c0a2e" opacity=".5">Phaser 4</text>
+        <text fill="white">Phaser <tspan fill="url(#number)">4</tspan></text>
+      </g>
+      <g font-size="31" font-weight="700" fill="#f3f5ff">
+        <text x="70" y="270">TypeScript</text>
+        <text x="273" y="270">Vite</text>
+        <text x="380" y="270">Game Template</text>
+      </g>
+      <g fill="#ff916a"><circle cx="246" cy="259" r="4.5"/><circle cx="354" cy="259" r="4.5"/></g>
+    </g>
+  </g>
+</svg>
