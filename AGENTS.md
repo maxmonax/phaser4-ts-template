@@ -1,8 +1,9 @@
 # Guide for coding agents
 
-A browser game on Phaser, TypeScript and Vite. One code base, a build per game portal: web,
-Yandex Games, CrazyGames, Poki. `README.md` describes the features. This file holds the rules
-that are not visible from the structure, and recipes for common changes.
+A browser game on Phaser, TypeScript and Vite. One code base supports separate builds for
+the web, Yandex Games, CrazyGames and Poki. See the [developer guide](docs/GUIDE.md)
+for features, setup and deployment. This file covers project conventions and recipes for
+common changes.
 
 ## Commands
 
@@ -86,7 +87,9 @@ that are not visible from the structure, and recipes for common changes.
 13. **Logs.** `LogMng`, not `console`. `debug()` and `info()` are compiled out of production.
 14. **Tests.** Logic that does not need Phaser lives in plain classes with unit tests (see
     `src/demo/Round.ts`). A module that imports `phaser` cannot be imported in a unit test.
-15. **Language.** Code, comments, commit messages and docs are in English.
+15. **Language.** Use English for code, comments, commits and technical documentation. Keep
+    the Russian introduction in `README.ru.md` aligned with `README.md`. After initialization the
+    two template introductions live in `TEMPLATE.ru.md` and `TEMPLATE.md`.
 
 ## Recipes
 
@@ -115,6 +118,7 @@ tinted in code.
 
 **Add a language.** Add the code to `LANGS` in `src/locale/LocaleKeys.ts` and follow the compiler
 errors. The bundle includes Latin, Latin Extended and Cyrillic. For another script, update
-`src/index.ts` and `SAMPLE_TEXT` in `src/utils/FontLoader.ts`. See "Adding a language" in `README.md`.
+`src/index.ts` and `SAMPLE_TEXT` in `src/utils/FontLoader.ts`.
+See [Adding a language](docs/GUIDE.md#adding-a-language).
 
-**Add a portal.** See "Adding a platform" in `README.md`.
+**Add a portal.** See [Adding a platform](docs/GUIDE.md#adding-a-platform).

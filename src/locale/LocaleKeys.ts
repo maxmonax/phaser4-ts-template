@@ -6,7 +6,7 @@ import type { en } from './en';
  *
  * To add one: extend this list, then add what the compiler asks for — the name below
  * and a locale file in `LocaleMng`. Check that the font has its letters: see
- * "Adding a language" in README.md.
+ * "Adding a language" in docs/GUIDE.md.
  */
 export const LANGS = ['en', 'ru', 'de', 'fr', 'es', 'pt', 'it', 'tr', 'ja', 'ko', 'zh'] as const;
 

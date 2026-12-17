@@ -15,7 +15,7 @@ Remove completed items and add newly discovered limitations.
 ### Game portals
 
 - **More portals** — VK Play, GameDistribution, GamePush and others fit the same scheme: an
-  adapter in `src/platform/<id>/`. See [Adding a platform](../README.md#adding-a-platform).
+  adapter in `src/platform/<id>/`. See [Adding a platform](GUIDE.md#adding-a-platform).
 - **Features of one portal** — reviews on Yandex Games (`feedback.canReview()`,
   `requestReview()`), achievements, more than one leaderboard. They are not in every portal, so
   they are optional parts of `IPlatform`, as `readScore()` and `writeScore()` are.
@@ -42,7 +42,6 @@ Remove completed items and add newly discovered limitations.
 
 - **A bundle size report** — the webpack setup had `build:analyze`; the Vite build has no
   replacement yet.
-- **A playable demo** — a CI job that deploys `dist/web` to GitHub Pages, linked from the README.
 - **Versions** — tags and a changelog, so a game made from the template can tell what has changed
   since it was created.
 - **Verbose logs in production builds** — `#debug` shows runtime status and errors in
