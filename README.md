@@ -2,7 +2,7 @@
 
 A starter template for browser games built with **Phaser 4**, **TypeScript** and **Vite**.
 
-> The same template for Phaser 3: [phaser3-ts-template](https://github.com/maxmonax/phaser3-ts-template).
+> The same template for Phaser 3 is available in [phaser3-ts-template](https://github.com/maxmonax/phaser3-ts-template).
 
 ## Stack
 
@@ -23,23 +23,26 @@ Requires [Node.js](https://nodejs.org) 22.12 or newer (`.nvmrc` pins the version
 ```sh
 git clone https://github.com/maxmonax/phaser4-ts-template.git my-game
 cd my-game
-npm install
+npm ci
 npm run dev
 ```
 
 Open [http://localhost:9100](http://localhost:9100).
+
+[Set up your game](#starting-a-new-game) · [Platform builds](#platforms) · [Yandex release checklist](docs/YANDEX_RELEASE_CHECKLIST.md) · [Debugging](#debugging)
 
 ## Scripts
 
 | Command                    | Description                                                                           |
 | -------------------------- | ------------------------------------------------------------------------------------- |
 | `npm run dev`              | Start the dev server (web platform)                                                   |
-| `npm run dev:<platform>`   | Dev server with the adapter of a platform: `dev:yandex`, `dev:crazygames`, `dev:poki` |
+| `npm run dev:<platform>`   | Start Vite with a portal adapter (`dev:yandex`, `dev:crazygames`, `dev:poki`)         |
 | `npm run build`            | Type-check and build the web version into `dist/web/`                                 |
 | `npm run build:<platform>` | Build for a platform into `dist/<platform>/`                                          |
 | `npm run build:all`        | Build every platform                                                                  |
-| `npm run check:builds`     | Check that no build contains another platform's adapter                               |
-| `npm run zip`              | Pack every build in `dist/` into a zip for upload                                     |
+| `npm run check:builds`     | Validate all platform builds (`-- yandex` to check just one)                          |
+| `npm run zip`              | Validate and pack existing builds in `dist/`                                          |
+| `npm run zip -- yandex`    | Validate and pack only `dist/yandex/` after running `npm run build:yandex`            |
 | `npm run preview`          | Serve the web build locally (`-- --mode <platform>` for others)                       |
 | `npm run check`            | Atlas types, type-check, lint, formatting check and unit tests                        |
 | `npm run typecheck`        | TypeScript type checking                                                              |
@@ -48,7 +51,7 @@ Open [http://localhost:9100](http://localhost:9100).
 | `npm test`                 | Run unit tests (`test:watch` for watch mode)                                          |
 | `npm run test:e2e`         | Start every build from `dist/` in a headless browser (run `build:all` first)          |
 | `npm run gen:assets`       | Regenerate the atlas frame types after changing an atlas                              |
-| `npm run init`             | Rename the template into a new game, see [Starting a new game](#starting-a-new-game)  |
+| `npm run init`             | Set up a fresh copy as described in [Starting a new game](#starting-a-new-game)       |
 
 ## Project structure
 
@@ -61,67 +64,58 @@ Open [http://localhost:9100](http://localhost:9100).
 │   └── images/
 ├── raw-assets/          # Source art: the SVG files the demo atlas is packed from
 ├── src/
-│   ├── index.ts         # Entry point: platform, fonts, saves, language, game config
+│   ├── entry.ts         # Starts the HTML loader and imports the game
+│   ├── index.ts         # Loads platform, fonts, saves, language and game config
 │   ├── scenes/          # Boot, Preloader, Menu, Game, Popup, Transition
-│   ├── gui/             # Theme, buttons, popups, preloader bar, curtain, ad countdown
+│   ├── gui/             # Theme, buttons, popups, curtain and rewarded offers
 │   ├── demo/            # The demo round: replace it with your game
 │   ├── platform/        # Game portal adapters (web, Yandex Games, CrazyGames, Poki)
 │   ├── ads/             # Ads for the game code
 │   ├── save/            # Saved game state
 │   ├── pause/           # Pause with reasons (ad, rotate overlay, hidden tab, portal)
 │   ├── audio/           # Audio manager, saved sound switches
-│   ├── locale/          # Translations (10 languages)
+│   ├── locale/          # Translations (11 languages)
 │   ├── events/          # Event bus and bridge to the host page
 │   ├── scaling/         # Visible area, camera centering, orientation overlay
 │   ├── data/            # Config, URL params, audio list, atlas frame types
 │   ├── utils/           # Logging, math, state machines, promises, font loading
-│   ├── debug/           # Frame rate and errors on screen
+│   ├── debug/           # Frame rate, platform diagnostics and errors
 │   └── styles/          # Page CSS, the background of every scene
-├── scripts/             # zip packing, build checks, atlas types, init
+├── scripts/             # ZIP packing, release checks, atlas types, init
 ├── tests/               # Unit tests
 ├── e2e/                 # Browser tests of the builds
-├── docs/ROADMAP.md      # Ideas, known limitations, what is not verified yet
+├── docs/                # Roadmap and Yandex release checklist
 ├── AGENTS.md            # Rules and recipes for coding agents
 └── vite.config.ts       # Build and test configuration
 ```
 
 ## Features
 
-- **Game portals** — one code base, a build per portal: Yandex Games, CrazyGames, Poki and a plain
-  web version. See [Platforms](#platforms).
-- **Ads** — `AdMng`: interstitial and rewarded ads, one at a time, interstitials at least a
-  minute apart. The game stops while an ad is requested and is muted once it is on screen; an SDK
-  that does not start the ad in 5 seconds does not hold the game. See [Ads](#ads).
-- **Saves** — `SaveMng`: a typed game state, saved to the portal's cloud storage or `localStorage`,
-  writes batched and flushed when the page is hidden.
-- **Pause** — `PauseMng`: the game is paused while any reason is active (an ad, the rotate overlay,
-  a hidden tab, a portal request), so sources do not resume each other.
-- **Scene flow** — Boot → Preloader → Menu → Game, with a curtain transition between scenes
-  (`TransitionScene.change(scene, target)`).
-- **One look** — `Theme`: colors, sizes and text styles in one file. Buttons and panels are drawn
-  in code, icons are white and tinted, so a game is restyled without redrawing art. See [UI](#ui).
-- **Popups** — `PopupScene.open()`: a panel over a shade that blocks the input below, stacked
-  popups, a result as a promise. Settings and pause popups are included.
-- **Screen** — the safe area (1440×1080) is always on screen, the canvas grows towards the full
-  area (2400×1080) as the window allows and renders only what is visible (`Phaser.Scale.EXPAND`).
-  Anchors to the visible edges (`this.anchor(obj, { right: 110, top: 110 })`), a "rotate your
-  device" overlay for phones held the wrong way. See [Screen and layout](#screen-and-layout).
-- **Localization** — ten languages, type-safe keys, plural forms, number formatting, a language
-  list for the player, tests that check every translation. See [Localization](#localization).
-- **Audio manager** — `AudioMng`: music with fades, crossfade and ducking, sound effects with
-  instance limits, separate music/sfx switches and volumes, global mute. It belongs to the game,
-  not to a scene, so music and fades continue across scene changes. `AudioSettings` keeps the
-  player's switches between sessions.
-- **Typed assets** — the frame names of the atlases are types: a typo is a compile error.
-- **Demo round** — a small playable game in `src/demo` that uses all of the above: round states
-  on an `FSM`, a pause popup over the paused scene, ads at the breaks, a saved best score.
-- **Promises for scenes** — `this.wait(ms)` and `this.tween(config)` on the scene clock.
-- **Shell bridge** — typed events between the game and the page that hosts it.
-- **State machines** — `FSM` and `StackFSM`.
-- **Logging** — `LogMng`: warnings and errors in every build, verbose output in dev builds.
-- **Bundled fonts** — web fonts ship with the game; no requests to external servers.
-- **Tests** — unit tests of the engine-independent logic, browser tests that start every build.
-- **Path alias** — `@/` points to `src/`.
+- **Game portals** — a separate build for [each platform](#platforms) with automatic web
+  fallback if the portal SDK fails.
+- **Startup** — the HTML loader shows progress before Phaser starts. The game signals ready
+  once the first interactive frame is visible. A failed game import or required asset shows
+  a localized retry button and suppresses the ready signal.
+- **[Ads](#ads)** — interstitials between rounds, a localized `RewardedButton`, retry countdowns
+  and a development simulator for playback, skipped ads, errors and delayed responses.
+- **[Saves](#saves)** — typed player state with a versioned per-player mirror, conflict
+  resolution and background retries on Yandex Games.
+- **Pause** — `PauseMng` tracks ads, rotation, portal requests, tab visibility and focus
+  separately. A pause clears held pointers and keys and disables input. The game resumes
+  when the last reason clears. Focus, a tap or a keypress clears a blur pause.
+- **Scenes and UI** — Boot → Preloader → Menu → Game, curtain transitions, a central
+  [theme](#ui) and stacked [popups](#popups). `BaseScene` exposes `wait()` and `tween()`
+  on the scene clock. The demo round uses `FSM` and also includes a `StackFSM` utility.
+- **[Layout](#screen-and-layout)** — a fixed gameplay area, responsive edge controls, mobile
+  cutout support and a rotation prompt.
+- **[Localization](#localization)** — eleven languages, type-safe keys, plural forms, number
+  formatting and a language picker. Translations are checked by unit tests.
+- **Audio and [assets](#assets)** — `AudioMng` supports fades, crossfades, ducking, effect limits
+  and separate volume controls. `AudioSettings` keeps switches across sessions. The game ships
+  with fonts and typed atlas frames.
+- **[Development](#development-notes)** — host page events, diagnostics, unit and browser tests.
+  The path alias `@/` resolves to `src/`. Import Phaser explicitly in each module with
+  `import * as Phaser from 'phaser'`.
 
 ## Platforms
 
@@ -132,138 +126,226 @@ Open [http://localhost:9100](http://localhost:9100).
 | CrazyGames   | `npm run build:crazygames` | `user.systemInfo.locale`          | `SDK.data`, `localStorage`      | midgame, rewarded       |
 | Poki         | `npm run build:poki`       | `getLanguage()`                   | `localStorage` (synced by Poki) | commercial, rewarded    |
 
-**How it works.** The platform is chosen at build time: `vite build --mode yandex`.
-`vite.config.ts` adds the SDK `<script>` of that platform to `index.html` and replaces
-`import.meta.env.VITE_PLATFORM` in the code, so only the adapter of that platform gets into the
-bundle (`npm run check:builds` verifies it). The SDKs themselves are not part of the repository or
-the bundle: each portal serves its SDK from its own server. An adapter is 1–2 kB.
+[`vite.config.ts`](vite.config.ts) selects the platform at build time. For example,
+`vite build --mode yandex` inserts the Yandex SDK script into `index.html` and sets
+`import.meta.env.VITE_PLATFORM`. [`createPlatform()`](src/platform/createPlatform.ts)
+imports the selected adapter dynamically. Vite removes the other portal adapters from the
+bundle. `npm run check:builds` checks the resulting JavaScript for SDK globals.
 
-If the SDK does not load or fails to start (an ad blocker, the game opened outside the portal), the
-game runs on the web platform without ads, and an error goes to the console. A slow SDK holds the
-start for 5 seconds at most: then the game starts in the browser language and with
-`localStorage`, and the SDK joins when it is ready (within 30 seconds). It then hears what it has
-missed: loading finished, gameplay going, the level attempt.
+The portal serves its own SDK. If the script is unavailable or initialization fails,
+[`PlatformMng`](src/platform/PlatformMng.ts) logs the error and falls back to web mode
+with ads disabled. Poki handles an initialization rejection separately.
 
-**In the game code:**
+The game waits up to five seconds for the SDK before starting in web mode. The full
+30-second initialization deadline covers the adapter import, the asynchronous Yandex
+`/sdk.js` script and the SDK handshake. A late SDK can still handle ads, receive current
+loading, gameplay, level and score information, and apply the desktop field limit. It leaves
+the chosen language and save storage in place for this session.
+
+### Reporting gameplay
+
+Call the following methods at the corresponding points in your scenes. The demo shows the
+order in `PreloaderScene` and `GameScene`.
 
 ```ts
-PlatformMng.loadingFinished(); // once, when the player can start playing (PreloaderScene)
-PlatformMng.gameplayStart(); // a round starts (GameScene)
-PlatformMng.gameplayStop(); // the round ends, a menu opens
-PlatformMng.levelStart(3); // an attempt at level 3 (Poki statistics)
-PlatformMng.levelEnd(won); // the attempt is over; leaving it for the menu: levelEnd(false)
-void PlatformMng.reportScore(best); // the best result to the leaderboard (Yandex)
+// Once the first interactive frame is visible
+PlatformMng.loadingFinished();
 
-await AdMng.showInterstitial(); // at a natural break; the demo: before every round but the first
-if (await AdMng.showRewarded()) giveReward();
-if (!AdMng.isAvailable()) hideRewardButtons();
+// Start one level attempt and hand control to the player
+PlatformMng.levelStart(3);
+PlatformMng.gameplayStart();
 
-SaveMng.set('best', score); // fields are declared in src/save/SaveData.ts
+// When leaving gameplay, including opening a pause menu
+PlatformMng.gameplayStop();
+
+// Only when the attempt ends. Pass false when leaving for the menu.
+PlatformMng.levelEnd(won);
 ```
 
-Gameplay is reported to the portal only while the game is not paused: during an ad, with a hidden
-tab or with the rotate overlay the portal gets `gameplayStop`, and `gameplayStart` after that.
-Never twice in a row, and not on behalf of the SDK: Yandex stops and starts `GameplayAPI` itself on
-`game_api_pause` and `game_api_resume` (`IPlatform.pauseStopsGameplay`).
+After closing the pause menu, call `gameplayStart()` again to continue the same attempt.
+`PlatformMng` suppresses duplicate events and reports gameplay only while the player has control.
+An ad, a hidden tab or the rotate overlay temporarily stops gameplay. On `game_api_pause` and
+`game_api_resume`, the Yandex SDK manages its own `GameplayAPI` calls. The adapter's
+`pauseStopsGameplay` flag prevents duplicate calls.
+
+### Yandex Games
+
+```sh
+npm run build:yandex
+npm run zip -- yandex
+```
+
+The ZIP command checks the build before packing it. Use `npm run check:builds -- yandex`
+for the same validation without a ZIP. Follow the [release checklist](docs/YANDEX_RELEASE_CHECKLIST.md)
+when testing `dist/<name>-yandex-<version>.zip` in a draft. The build requests
+`/sdk.js` from the host. A plain Vite server lacks that script, so `npm run dev:yandex`
+exercises the web fallback. To try the SDK locally, serve the built directory with the
+[Yandex development proxy](https://yandex.ru/dev/games/doc/ru/concepts/local-launch).
+
+```sh
+npx @yandex-games/sdk-dev-proxy -p dist/yandex
+```
+
+The [Yandex adapter](src/platform/yandex/YandexPlatform.ts) handles several details for you.
+
+- **Loading.** The game calls `LoadingAPI.ready()` through `PlatformMng` after the first
+  interactive frame.
+- **Language.** The adapter reads `environment.i18n.lang`. If the game lacks a translation for
+  Belarusian, Kazakh, Ukrainian or Uzbek, the fallback is Russian. Other unsupported languages
+  fall back to English.
+- **Desktop layout.** The longer side of the game field spans at most twice its shorter side.
+  The page background fills any space outside the centered field.
+- **Storage.** The adapter first tries player data, then the SDK's safe storage. See [Saves](#saves).
+- **Leaderboard.** To enable score submission, create a numeric leaderboard sorted in descending
+  order in the portal console and copy its technical name into `Config.YANDEX_LEADERBOARD`.
+  An empty name disables it. `PlatformMng.reportScore()` syncs improvements when the player
+  has access to the leaderboard. The demo offers the saved best score on entering the game
+  and reports new records at the end of a round.
+
+### Web, CrazyGames and Poki
+
+- **Web.** `npm run dev` shows a simulated ad overlay. The production web build runs without ads.
+- **CrazyGames.** Run `npm run dev:crazygames` on localhost to see the SDK's local ad overlay.
+  Enable **Progress Save** for the game to use `SDK.data`. Otherwise progress stays in
+  `localStorage`. The portal's mute setting takes precedence over the player's in-game toggles.
+  Between levels, choose either a midgame ad or an offer to watch an ad for extra play time.
+- **Poki.** Test `dist/poki/` with the [Poki Inspector](https://developers.poki.com/guide/inspector).
+  Signal commercial breaks between rounds and report level attempts with `levelStart()` and
+  `levelEnd()`. The adapter translates them to `measure('level', level, action)`. If
+  `PokiSDK.init()` rejects, the adapter keeps sending events and disables ads.
 
 ### Ads
 
-`AdMng.showInterstitial()` and `showRewarded()` work the same on every portal:
+Use [`AdMng`](src/ads/AdMng.ts) for all ad requests. `isAvailable()` indicates platform
+support. Only present an offer when `isRewardedReady()` is true. The demo uses
+[`RewardedButton`](src/gui/RewardedButton.ts) for the localized ad label, retry countdown
+and one-time payout. Call `cancel()` when closing the offer.
 
-- **The request** stops the game (`adWait`), so the ad opens over the screen the player has left.
-  The sound plays on: the SDK may answer that there is no ad, and CrazyGames asks to mute only
-  when an ad starts.
-- **The ad starts** (`onOpen`, `adStarted`): the game is muted until it is over. Poki does not
-  always report the start, so there the game is muted from the request on.
-- **No answer in 5 seconds** (`Config.ADS.START_TIMEOUT_MS`): the game goes on as if there were no
-  ad, a rewarded ad gives no reward. If the ad starts later anyway, the game stops again until it
-  is over. No other ad is requested until the SDK has answered.
-- **The interval.** Interstitials are at least `Config.ADS.INTERSTITIAL_INTERVAL_MS` (60 s) apart,
-  and the first one comes that long after the game has loaded: the portal may show its own ad at
-  the start. A rewarded ad restarts the interval too. Yandex and CrazyGames pace ads themselves as
-  well (CrazyGames: one midgame ad in 3 minutes); Poki decides every break itself, so there the
-  game keeps no interval and signals every natural break.
+```ts
+// At a natural break between rounds
+await AdMng.showInterstitial();
 
-**Testing a platform locally:**
+// In a custom button's click handler
+if (AdMng.isRewardedReady()) {
+  const outcome = await AdMng.requestRewarded();
+  if (outcome === 'earned') giveReward();
+}
+```
 
-- **Web** — `npm run dev`. Ads are simulated: a one-second pause and a log message.
-- **Yandex Games** — Yandex serves `/sdk.js` only on its own site, so `npm run dev:yandex` runs
-  without the SDK (as the web platform). To run with the real SDK, build and use the Yandex proxy:
-  `npm run build:yandex && npx @yandex-games/sdk-dev-proxy -p dist/yandex`
-  ([docs](https://yandex.ru/dev/games/doc/ru/concepts/local-launch)).
-- **CrazyGames** — `npm run dev:crazygames`. On `localhost` the SDK works in the `local`
-  environment: ads are replaced by an overlay.
-- **Poki** — upload `dist/poki` to the [Poki Inspector](https://developers.poki.com/guide/inspector).
+- **Outcomes.** `requestRewarded()` returns `earned`, `skipped`, `unavailable`, `busy`,
+  `timeout` or `error`. The boolean wrapper `showRewarded()` returns true only for `earned`.
+  `AdMng.status()` exposes `busy`, `rewardedReady`, `retryMs` and `lastRewarded`.
+- **Pauses.** A request stops play. Audio stops when the ad starts, or on request for Poki.
+  Play resumes after all pauses clear, including any overlapping late ad.
+- **Timeouts.** The SDK has 5 seconds to open an interstitial and 15 seconds to open a rewarded
+  video. An open ad has a 180-second safety timeout. A rewarded request that times out,
+  fails or finds no ad starts a 60-second retry window. Skipping an ad gives no reward.
+- **Late confirmation.** Pass an optional `onLateEarned` callback to either rewarded method to
+  handle a confirmed reward after timeout. It applies only to the latest requested offer.
+  Check that its screen and reward still belong to the same round before granting it.
+- **Frequency.** `Config.ADS` sets a 60-second interval after loading and between interstitials.
+  A played rewarded ad restarts it. The demo also skips the next break after a reward.
+  Portals can impose additional limits. Poki manages its own interval.
 
-**Platform notes:**
+In the web dev server, test `?ads=1` (watch), `?ads=skip`, `?ads=none` (no fill), `?ads=error`
+and `?ads=slow` (delayed start). The simulator is absent from production builds.
 
-- **Yandex Games** — the language is the SDK's; a language the game lacks gets the Yandex
-  fallback: Russian for Belarusian, Kazakh, Ukrainian and Uzbek, English for the rest. On a
-  desktop the game field is at most 2:1 (requirement 1.6.2.2), centered, the page background
-  around it. For a leaderboard set `Config.YANDEX_LEADERBOARD` and create a numeric leaderboard
-  with that technical name in the console; a guest writes nothing. Upload the archive from
-  `npm run zip`.
-- **CrazyGames** — turn on "Progress Save" when submitting the game, or saves stay in
-  `localStorage`. Between two levels show either a midgame ad or a rewarded "continue", not both.
-- **Poki** — a commercial break is expected before every gameplay start except the first one.
-  With an ad blocker `PokiSDK.init()` fails: the game goes on with the SDK, without ads.
-  Level attempts go to `measure('level', …)`.
+### Saves
 
-**Adding a platform:** implement `IPlatform` in `src/platform/<id>/`, add the id and the SDK script
-to `PLATFORMS` in `src/platform/platforms.ts`, add a branch to `createPlatform()`, the scripts to
-`package.json` and the SDK global to `scripts/check-builds.mjs`.
+[`SaveMng`](src/save/SaveMng.ts) batches writes one second after the last edit.
+`SaveMng.flush()` requests an immediate write on `pagehide` and when the page becomes hidden.
+Network completion can outlive that call.
+
+```ts
+if (score > SaveMng.get('best')) {
+  SaveMng.set('best', score);
+  void PlatformMng.reportScore(score);
+}
+```
+
+Keep `Config.SAVE.KEY` unique and stable across releases. Yandex uses player data with a
+local mirror scoped to the player ID and sign-in state. Without a stable ID the mirror
+lives in memory. An unavailable player falls back to SDK safe storage, then browser storage.
+Web saves and guest mirrors never automatically transfer to another account.
+
+- **Read.** Storage setup and the cloud read each have a five-second timeout. The game reads
+  old plain records and writes `{ version: 1, savedAt, data }`. A failed, late or incompatible
+  read disables cloud writes for the session. A newer save format stays untouched.
+- **Merge.** [`mergeSaves()`](src/save/SaveData.ts) keeps the highest score and newest
+  preferences. The cloud wins timestamp ties for preferences. Adapt this policy when adding
+  progress fields, along with their type, defaults and validation in `parseSave()`.
+- **Write.** The mirror updates independently of cloud requests. Only one upload runs at a time.
+  Regular uploads and retries are at least six seconds apart. A flush bypasses the interval.
+  Inspect `SaveMng.diagnostics` for the read status, pending work, last attempt and last error.
+
+### Adding a platform
+
+1. Implement [`IPlatform`](src/platform/IPlatform.ts) under `src/platform/<id>/`. Keep
+   SDK globals inside that directory.
+2. Add the ID and SDK URL to [`PLATFORMS`](src/platform/platforms.ts). Load the adapter
+   with a dynamic import in `createPlatform()`.
+3. Add development and build scripts to `package.json`, include the build in `build:all`,
+   and add the SDK global to `SDK_GLOBALS` in [`release.ts`](scripts/release.ts).
+4. Add a mock under `e2e/mocks/` and the expected calls to [`boot.spec.ts`](e2e/boot.spec.ts).
+   Run the [build and browser checks](#build-and-browser-checks).
 
 ## UI
 
-**Theme.** `src/gui/Theme.ts` holds the palette, the button skins, the text styles and the sizes.
-The UI is drawn from these values and the atlas icons are white, so changing the theme restyles
-the whole game. The background of every scene is the page background in `src/styles/main.css`:
-the canvas is transparent, and the background costs nothing to render.
+[`Theme.ts`](src/gui/Theme.ts) defines the palette, button skins, text styles and sizes.
+The game tints white icons in code and draws rounded shapes once into reusable textures via
+`src/gui/shapes.ts`. The transparent canvas lets [`main.css`](src/styles/main.css) provide
+the background for every scene.
 
-**Buttons:**
+### Buttons
 
 ```ts
-// a round button with an icon, pinned to the corner of the visible area
+// Pin the pause button to a visible corner.
 const btnPause = iconButton(this, 'icons/pause', this.onPauseClick, this);
 this.add.existing(btnPause);
 this.anchor(btnPause, { left: 110, top: 110 });
 
-// a button with a caption and an icon; a long caption is scaled down to fit
-const btnPlay = textButton(this, this.t('btn_play'), this.onPlayClick, this, {
+// Long captions scale down to fit the button.
+const btnPlay = textButton(this, this.t('btn_play'), this.onPlayBtnClick, this, {
   width: 580,
   skin: Theme.skin.primary,
   icon: 'icons/play',
 });
+this.add.existing(btnPlay.setPosition(Config.GW_HALF, Config.GH_HALF));
 ```
 
-`ToggleButton` is an on/off switch, `LangButton` opens the list of languages. Rounded shapes come from
-`gui/shapes.ts`: they are drawn once into a texture (a `Graphics` object is tessellated again on
-every frame).
+`ToggleButton` is an on/off switch. `LangButton` opens the language picker. See
+[`buttons.ts`](src/gui/buttons.ts) for the available button options.
 
-**Popups** live in their own scene above the game, so a popup keeps working while the scene that
-opened it is paused:
+### Popups
+
+`PopupScene` stacks popups above the game, blocks input to the scene beneath them and keeps
+running while the caller is paused. Await the result to decide which scene to resume.
 
 ```ts
-this.scene.pause(); // update(), timers and tweens of the game scene stop
-const answer = await PopupScene.open(this, PausePopup); // 'resume' | 'menu'
-this.scene.resume();
+this.scene.pause();
+const answer = await PopupScene.open(this, PausePopup);
+if (answer === 'menu') {
+  TransitionScene.change(this, SceneNames.MenuScene);
+} else {
+  this.scene.resume();
+}
 ```
 
-To make a popup, extend `Popup<Result>`: add objects to `this.content`, call `this.close(result)`.
-`allowDismiss(result)` adds a close button and closes the popup on a tap outside of it. A panel
-larger than the screen (a portrait phone) is scaled down to fit it.
+To make a popup, extend `Popup<Result>`, add objects to `this.content` and call
+`this.close(result)` to return the result. `allowDismiss(result)` adds a close button and
+allows a tap outside the panel to close it. Oversized panels scale down to fit the screen.
 
 ## Screen and layout
 
-The game world has two areas, one inside the other, both centered (`src/data/Config.ts`):
+[`Config.ts`](src/data/Config.ts) defines two centered rectangles in world coordinates.
 
 | Area      | Size                                   | Meaning                                                |
 | --------- | -------------------------------------- | ------------------------------------------------------ |
-| Full area | `GW` × `GH`, 2400×1080 (20:9)          | The most a screen can show. Backgrounds are this size. |
-| Safe area | `GW_SAFE` × `GH_SAFE`, 1440×1080 (4:3) | Always on screen whole: the gameplay and the main UI.  |
+| Full area | `GW` × `GH`, 2400×1080 (20:9)          | Use for the full extent of backgrounds.                |
+| Safe area | `GW_SAFE` × `GH_SAFE`, 1440×1080 (4:3) | Keep gameplay and essential controls inside it.        |
 
-The canvas uses `Phaser.Scale.EXPAND`: it shows the safe area whole and grows by as much as the
-window allows. It is always exactly the visible area, so nothing off screen is rendered:
+`Phaser.Scale.EXPAND` keeps the safe area visible and expands the canvas to fill the available
+space. These examples use the default landscape settings without portal-specific limits.
 
 | Window         | Canvas    | On screen                                        |
 | -------------- | --------- | ------------------------------------------------ |
@@ -273,49 +355,44 @@ window allows. It is always exactly the visible area, so nothing off screen is r
 | 21:9           | 2520×1080 | the full area, the page background at the sides  |
 | a square       | 1440×1440 | the safe area, the page background above, below  |
 
-The main camera of every scene looks at the middle of the full area (`CenterCameraPlugin`), so
-coordinates do not depend on the window: `Config.GW_HALF, Config.GH_HALF` is the middle of the
-screen, and the safe area is always in the same place. UI near the screen edges is pinned with
-`this.anchor(obj, { right: 110, top: 110 })`: `Viewport` gives the visible edges, never beyond the
-full area. A full-screen shade or background is sized by `Viewport.screen`.
+`CenterCameraPlugin` keeps the camera centered on `Config.GW_HALF, Config.GH_HALF`.
+Pin edge controls with `this.anchor(obj, { right: 110, top: 110 })`. Anchors stay within
+the full area, even on wider displays. Use `Viewport.screen` for a shade covering the entire
+canvas. CSS reserves the device’s `safe-area-inset-*` around the canvas and rotation prompt.
+On Yandex desktops, `limitFieldAspect()` caps the field at 2:1 even if the SDK arrives late.
 
-**Orientation.** `Config.ORIENTATION` is `'landscape'`, `'portrait'` or `'any'`. A phone or a
-tablet held the wrong way shows the "rotate your device" overlay: the game keeps loading behind it
-and is paused once loaded. A desktop window of any shape shows the game.
+### Choosing dimensions
 
-**A portal may limit the field.** Yandex Games asks for a game field of at most 2:1 on a desktop:
-there the game is a centered box of that shape (`limitFieldAspect()`), and the canvas fills the
-box, not the window. The layout needs nothing: the box is just a window of another shape.
+Choose a resolution that balances image detail and texture memory. In landscape the default
+1080-pixel height can be reduced to 720 for smaller atlases. These settings illustrate three
+layouts.
 
-**Choosing the sizes.** The safe area height is the resolution the art is drawn for: 1080 looks
-sharp on most phones, a lower one (720 in landscape, 1200–1400 in portrait) means smaller atlases
-and less memory on weak phones. The safe area is the narrowest screen you design for, the full
-area the widest:
+| Orientation   | Safe area | Full area | Layout                                        |
+| ------------- | --------- | --------- | --------------------------------------------- |
+| `'landscape'` | 1440×1080 | 2400×1080 | 4:3 tablet through 20:9 phone                 |
+| `'portrait'`  | 646×1400  | 1050×1400 | Tall phone through 3:4 tablet                 |
+| `'any'`       | 1080×1080 | As needed | Use `Viewport.isPortrait` to adapt the layout |
 
-- landscape: safe 4:3 (a tablet), full 20:9 (a phone) — the template's 1440×1080 and 2400×1080;
-- portrait, 1400 high: safe 9:19.5 (a phone) `GW_SAFE = 646`, full 3:4 (a tablet) `GW = 1050`,
-  `GH = GH_SAFE = 1400`, `ORIENTATION: 'portrait'`;
-- both orientations (`'any'`): a square safe area, e.g. 1080×1080, keeps the same scale either
-  way; the layout follows `Viewport.isPortrait`.
+Set `GW_SAFE`, `GH_SAFE`, `GW`, `GH` and `Config.ORIENTATION` together. A value of
+`GH > GH_SAFE` leaves room for taller phones to show more of the world. Enable
+`Config.PRELOADER.DRAW_DEBUG_BORDER` to shade the two areas in the preloader.
 
-The demo works with all three: the menu is laid out from the middle of the screen, its texts fit
-the safe area width (`fitText()`), the popups scale down, and the HUD of the round moves below the
-pause button when the safe area is narrow.
+Phones and tablets in the wrong orientation show a rotation prompt. Desktop windows
+can take any shape. In the demo the menu follows the center, translated labels fit the
+safe area and the round HUD moves below the pause button on narrow screens.
 
-A full area taller than the safe area (`GH > GH_SAFE`) lets tall phones show more in portrait.
-`Config.PRELOADER.DRAW_DEBUG_BORDER` shades both areas on the preloader screen.
+### Scrolling levels
 
-**A scene that moves its camera** (a scrolling level) turns the centering off in `create()`:
-`this.centerCamera.enabled = false`, and keeps its UI in another scene. A camera that follows a
-target (`startFollow`) needs nothing.
+When controlling the camera yourself, set `this.centerCamera.enabled = false` in
+`create()` and keep fixed controls in a separate scene. `startFollow()` updates the camera position
+every frame, so a camera that follows a target needs no extra setup.
 
 ## Localization
 
-The ten languages games are usually translated into: English, Russian, German, French, Spanish,
-Brazilian Portuguese, Italian, Japanese, Korean and Simplified Chinese. Texts are in
-`src/locale/`, one file per language. English is the reference: a key is added to `en.ts` first,
-and the compiler asks for it in every other locale. Unit tests check every translation: the same
-keys and parameters as in English, no more plural forms than the language has.
+The eleven [locale files](src/locale/) cover English, Russian, German, French, Spanish,
+Brazilian Portuguese, Italian, Turkish, Japanese, Korean and Simplified Chinese. Define each key in
+[`en.ts`](src/locale/en.ts) first. TypeScript then requires a translation in the other
+ten files. Unit tests check keys, parameter names and the number of plural forms.
 
 ```ts
 this.t('demo_best', { count: 5 }); // 'Best: 5 orbs'
@@ -323,36 +400,43 @@ LocaleMng.getInstance().formatNumber(1234567); // '1,234,567' or '1 234 567'
 this.registerLangChange(this.updateTexts); // texts follow the language switch
 ```
 
-- **Parameters** — `{name}` in a string is replaced by the parameter `name`.
-- **Plural forms** — `{count|orb|orbs}` picks a form by the number in `count`. The forms go in the
-  order of the language's plural categories (a missing form falls back to the last one):
+A saved choice takes precedence over the portal's preferred languages, followed by browser
+languages and finally English. The Yandex adapter includes its own fallback in that list.
+`detectLang()` matches the base tag, so Portuguese variants use Brazilian Portuguese and
+Chinese variants use Simplified Chinese. The page follows language changes through its
+`lang` attribute and `document.title`, which takes its value from `menu_title`.
 
-  | Language                             | Forms              | Example                       |
-  | ------------------------------------ | ------------------ | ----------------------------- |
-  | English, German                      | `one\|other`       | `{count\|orb\|orbs}`           |
-  | Russian                              | `one\|few\|many`   | `{count\|шар\|шара\|шаров}`    |
-  | French, Spanish, Portuguese, Italian | `one\|many\|other` | `{count\|bulle\|bulles}`       |
-  | Japanese, Korean, Chinese            | none               | `{count}個`                   |
+Use `this.registerLangChange(this.updateTexts)` in a scene and `updateTexts()` in a popup.
+Call `fitText(text, maxWidth)` on labels that may grow after translation. Text buttons
+already fit their captions automatically.
 
-  In French, Spanish, Portuguese and Italian `many` is for a million and more, so two forms,
-  singular and plural, are enough.
+### Parameters and plural forms
 
-- **The language** is the one the player picked (`LangButton` opens the list, the choice is
-  saved), then the portal's, then the browser's, then English. Yandex names a fallback after the
-  player's language (Russian or English), so there the browser is not asked. Any Chinese variant gets
-  Simplified Chinese, any Portuguese one gets Brazilian Portuguese.
-- **Fonts** — the bundled font (Ubuntu, Latin and Cyrillic) covers seven of the languages. Chinese,
-  Japanese and Korean are drawn with a system font of the device: every phone and computer has
-  one, and a CJK web font would weigh several megabytes. The page `lang` follows the game language,
-  so the browser picks the Japanese, Korean or Chinese variant of the system font.
-- **Long translations** — `fitText(text, maxWidth)` scales a text down to fit; buttons do it
-  themselves. German and Portuguese are usually the longest.
+`{name}` inserts the value of the parameter `name`. A separate block such as
+`{count|orb|orbs}` selects a word using `Intl.PluralRules`. To show both the number and
+the word, write `{count} {count|orb|orbs}`.
 
-**Adding a language:** add its code to `LANGS` in `src/locale/LocaleKeys.ts` and follow the
-compiler: a name in `LANG_NAMES`, a locale file listed in `LOCALES` in `LocaleMng.ts`. Check that
-the font has its letters: Turkish, Polish, Czech or Vietnamese need another Fontsource subset
-(`latin-ext`, `vietnamese`) imported in `src/index.ts` and a sample letter in `SAMPLE_TEXT`
-(`src/utils/FontLoader.ts`). Right-to-left languages (Arabic, Hebrew) also need a mirrored layout.
+| Language                             | Forms              | Example                       |
+| ------------------------------------ | ------------------ | ----------------------------- |
+| English, German                      | `one\|other`       | `{count\|orb\|orbs}`          |
+| Russian                              | `one\|few\|many`   | `{count\|шар\|шара\|шаров}`   |
+| French, Spanish, Portuguese, Italian | `one\|many\|other` | `{count\|bulle\|bulles}`      |
+| Japanese, Korean, Chinese            | none               | `{count}個`                    |
+
+When a category lacks a form, the last form in the block is reused. For instance, the
+two French forms above cover the singular and both plural categories. Plain parameters
+are inserted as strings. Use `formatNumber()` when a display value needs digit grouping.
+
+### Adding a language
+
+1. Add the language code and native name to `LANGS` and `LANG_NAMES` in
+   [`LocaleKeys.ts`](src/locale/LocaleKeys.ts).
+2. Add a locale file and register it in `LOCALES` in [`LocaleMng.ts`](src/locale/LocaleMng.ts).
+3. Check font coverage. Extra Fontsource subsets such as `vietnamese`
+   need CSS imports in `src/index.ts` and a representative character in `SAMPLE_TEXT`
+   in [`FontLoader.ts`](src/utils/FontLoader.ts). Right-to-left languages such as
+   Arabic and Hebrew also need a mirrored layout.
+4. Run `npm test` and switch languages in the demo to check labels, buttons and popups.
 
 ## Assets
 
@@ -366,11 +450,15 @@ Everything in `public/` is copied to the build unchanged and is loaded at runtim
   gets into the build. The demo atlas is packed from the SVG files in `raw-assets/atlas/`: icons
   are 120 px, white, and tinted in code.
 - **Audio** — put files into `public/assets/audio/` and list them in `src/data/AudioData.ts`.
-  The demo sounds and the music loop are synthesized placeholders: replace them.
-- **Fonts** — fonts come from [Fontsource](https://fontsource.org) packages. To change the font:
-  install the package, import its CSS in `src/index.ts` (one file per script and weight) and set
-  the family and the weights in `Config.FONT` and `Config.FONT_WEIGHTS` (`src/data/Config.ts`).
-  They are loaded before the game starts.
+  Replace the synthesized demo sounds and music loop with your own.
+
+### Fonts
+
+The game bundles Ubuntu's Latin, Latin Extended and Cyrillic subsets. Japanese, Korean and
+Chinese use device fonts. To change the bundled face, install a
+[Fontsource](https://fontsource.org) package and import the CSS for each subset and weight in `src/index.ts`. Update `Config.FONT` and
+`Config.FONT_WEIGHTS` in `src/data/Config.ts`. Startup waits up to three seconds for the
+fonts before continuing with fallback faces.
 
 ## Starting a new game
 
@@ -380,44 +468,70 @@ Everything in `public/` is copied to the build unchanged and is loaded at runtim
 3. Set the game size and orientation in `src/data/Config.ts` (see
    [Screen and layout](#screen-and-layout)), the colors in `src/gui/Theme.ts`
    and `src/styles/main.css`.
-4. Build your game in place of the demo round. `GameScene` shows how a round uses the template
-   (states, pause, ads, saves): rewrite it, and when the demo is no longer needed remove
-   - `src/demo/` and `tests/demo/`;
-   - the `demo_*` keys in `src/locale/`;
-   - the `best` field in `src/save/SaveData.ts` and its test;
-   - the demo sounds in `src/data/AudioData.ts` and `public/assets/audio/`;
-   - the sprites `orb`, `orb-shine`, `ring` and `dot` in the atlas (then `npm run gen:assets`).
-
-   The compiler points at everything that still uses them.
+4. Replace the round in `GameScene`, keeping the pause and portal calls. Update `MenuScene`
+   and remove unused demo files in `src/demo/` and `tests/demo/`. Replace the `demo_*` texts
+   and the demo audio. If you drop `best`, update `parseSave()`, `mergeSaves()` and their tests.
+   Repack the atlas without the demo sprites (`orb`, `orb-shine`, `ring` and `dot`) and run
+   `npm run gen:assets`.
 5. Add texts to `src/locale/`: new keys go to `en.ts` first, the other locales must translate them.
 
 ## Development notes
 
-- **Debug mode** — add `#debug` to the URL, e.g. `http://localhost:9100/#debug`: verbose logs
-  (dev builds only), a frame rate overlay and errors on screen (any build, so they work on a phone
-  and in a portal draft too).
-- **Open a scene directly** — `http://localhost:9100/?scene=GameScene` skips the menu (dev builds).
-- **Browser tests** — `npm run build:all && npm run test:e2e` starts every build in headless
-  Chromium with a mock of its SDK (`e2e/mocks/`): no errors, no requests to other servers, the
-  portal gets "loading finished" once. Before the first run: `npx playwright install chromium`.
-- **Coding agents** — `AGENTS.md` lists the rules of the code base and recipes for common changes.
-- **Phaser import** — import Phaser explicitly in every module that uses it:
-  `import * as Phaser from 'phaser'`. There is no global `Phaser` object in the production
-  build; a lint rule guards this.
-- **Host page events** — the page can talk to the game through `window` events:
+### Debugging
 
-  ```js
-  // page → game
-  window.dispatchEvent(new CustomEvent('shellEvent', { detail: { type: 'MUTE', muted: true } }));
-  // game → page: 'LOADED' when the game is ready for the player
-  window.addEventListener('gameEvent', (e) => console.log(e.detail.type));
-  ```
+- Open [localhost:9100/#debug](http://localhost:9100/#debug) to inspect FPS, SDK, pause, ad and
+  save status alongside on-screen errors. The panel works in portal drafts too. `LogMng` prints warnings and errors
+  in every build. Verbose messages are available in development with `#debug`.
+- Open [localhost:9100/?scene=GameScene](http://localhost:9100/?scene=GameScene) to skip
+  the menu in a development build. The preloader still loads game assets first.
+- See [`AGENTS.md`](AGENTS.md) for project conventions and common changes.
 
-  Incoming event types are listed in `ShellInEvent`; anything else is ignored.
+### Host page events
 
-- **Deploy** — `npm run build` produces a static site in `dist/web/`, `build:<platform>` in
-  `dist/<platform>/`. All paths are relative, so a build works from any folder. `npm run zip`
-  packs every build into `dist/<name>-<platform>-<version>.zip` with `index.html` at the root.
+The host page can send and receive custom events on `window`. Register the listener before
+startup to receive the game's `LOADED` event.
+
+```js
+window.addEventListener('gameEvent', (event) => {
+  if (event.detail.type === 'LOADED') {
+    window.dispatchEvent(new CustomEvent('shellEvent', { detail: { type: 'MUTE', muted: true } }));
+  }
+});
+```
+
+[`ShellBridge`](src/events/ShellBridge.ts) accepts incoming event types listed in
+`ShellInEvent` and ignores other types. Send `muted: false` to release the host's mute request.
+
+### Build and browser checks
+
+```sh
+npm run check
+npm run build:all
+npm run check:builds
+npx playwright install chromium
+npm run test:e2e
+```
+
+The Chromium installation is only needed on the first run or after a browser version change.
+`npm run check` verifies generated atlas types, TypeScript, lint, formatting and unit tests.
+The browser suite opens each build with [mock SDKs](e2e/mocks/) and checks startup,
+loading events and layout. The Yandex tests also cover an unavailable or late SDK, failed
+asset loads and retry, cloud recovery, overlapping ad pauses and touch input in a short window.
+When replacing the demo, update the round and button positions in `e2e/ads.spec.ts` and
+`e2e/mobile.spec.ts`, and the language picker, atlas and save fields in `e2e/yandex.spec.ts`.
+Test the actual SDK and ad behavior separately in the target portal.
+
+### Deployment
+
+Serve `dist/web/` as a static site or choose the appropriate `dist/<platform>/` directory
+for a game portal. Game assets use relative paths, so the build can live in a subfolder.
+The portal SDK URL remains specific to its host. `npm run zip` validates each existing build
+and packs it as `dist/<name>-<platform>-<version>.zip` with `index.html` at the root.
+
+[`scripts/release.ts`](scripts/release.ts) checks SDK isolation, relative paths, required
+assets and development markers. For Yandex it also checks the asynchronous SDK tag and
+scans page text and source translations for platform mentions. Check images, generated text
+and actual SDK behavior in a draft using the [release checklist](docs/YANDEX_RELEASE_CHECKLIST.md).
 
 ## Roadmap
 
